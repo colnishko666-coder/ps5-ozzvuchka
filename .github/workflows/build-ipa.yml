@@ -59,9 +59,9 @@ jobs:
           fetch_at vendor/chiaki-ng/third-party/nanopb \
             https://github.com/nanopb/nanopb.git 160d4f09e5fabb2b66aa2dea32d4f38ace2c4b3f
           fetch_at vendor/chiaki-ng/third-party/gf-complete \
-            https://github.com/ceph/gf-complete.git fa54a4670a5705c84abf6c24b92b0cd479625478
+            https://github.com/streetpea/gf-complete.git fa54a4670a5705c84abf6c24b92b0cd479625478
           fetch_at vendor/chiaki-ng/third-party/jerasure \
-            https://github.com/ceph/jerasure.git 505ccb4bc69eee8d7ea40a6089a056b99671134f
+            https://github.com/streetpea/jerasure.git 505ccb4bc69eee8d7ea40a6089a056b99671134f
           git -C vendor/mbedtls submodule update --init --depth 1 framework
 
       - name: Установить инструменты
