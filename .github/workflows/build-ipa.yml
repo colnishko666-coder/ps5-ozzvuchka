@@ -1,0 +1,129 @@
+name: Build IPA
+
+# Собирает неподписанный .ipa. Подпись делает установщик: Scarlet, AltStore, SideStore.
+# Запуск: Actions -> Build IPA -> Run workflow. Готовый .ipa лежит в артефакте.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: build-ipa-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  ipa:
+    name: Build unsigned .ipa
+    runs-on: macos-15
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: false
+
+      - name: Версия Xcode
+        run: xcodebuild -version
+
+      - name: Скачать исходники chiaki-ng, mbedtls, opus
+        run: |
+          set -euo pipefail
+          # Точные ревизии: патчи ChiakiKit рассчитаны именно на них
+          clone_at() {
+            local url="$1" sha="$2" dir="$3"
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            git -C "$dir" init -q
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch --depth 1 origin "$sha"
+            git -C "$dir" checkout -q FETCH_HEAD
+          }
+          clone_at https://github.com/streetpea/chiaki-ng.git \
+            43728af2e639fecb8a7af1cd68c29820a40de973 vendor/chiaki-ng
+          clone_at https://github.com/Mbed-TLS/mbedtls.git \
+            82e69999f91126589a28b70dd75b69fbcabe2711 vendor/mbedtls
+          clone_at https://github.com/xiph/opus.git \
+            22244de5a79bd1d6d623c32e72bf1954b56235be vendor/opus
+
+          # Вложенные зависимости chiaki-ng
+          fetch_at() {
+            local dir="$1" url="$2" sha="$3"
+            rm -rf "$dir"
+            mkdir -p "$dir"
+            git -C "$dir" init -q
+            git -C "$dir" remote add origin "$url"
+            git -C "$dir" fetch --depth 1 origin "$sha"
+            git -C "$dir" checkout -q FETCH_HEAD
+          }
+          fetch_at vendor/chiaki-ng/third-party/nanopb \
+            https://github.com/nanopb/nanopb.git 160d4f09e5fabb2b66aa2dea32d4f38ace2c4b3f
+          fetch_at vendor/chiaki-ng/third-party/gf-complete \
+            https://github.com/ceph/gf-complete.git fa54a4670a5705c84abf6c24b92b0cd479625478
+          fetch_at vendor/chiaki-ng/third-party/jerasure \
+            https://github.com/ceph/jerasure.git 505ccb4bc69eee8d7ea40a6089a056b99671134f
+          git -C vendor/mbedtls submodule update --init --depth 1 framework
+
+      - name: Установить инструменты
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: "1"
+          HOMEBREW_NO_INSTALL_CLEANUP: "1"
+        run: |
+          command -v cmake >/dev/null && command -v ninja >/dev/null || brew install cmake ninja
+          command -v xcodegen >/dev/null || brew install xcodegen
+
+      - name: Собрать ядро ChiakiKit
+        env:
+          SLICES: ios
+        run: scripts/build-chiaki.sh
+
+      - name: Сгенерировать Xcode-проект
+        run: xcodegen generate --spec project.yml
+
+      - name: Собрать без подписи
+        run: |
+          set -o pipefail
+          rm -rf build/DerivedData-ipa
+          mkdir -p build
+          xcodebuild -project Ozzvuchka.xcodeproj \
+            -scheme Ozzvuchka \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build/DerivedData-ipa \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            OZZ_BUNDLE_ID=com.dsh.ozzvuchka \
+            MARKETING_VERSION=1.0.0 \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            build 2>&1 | tee build/archive.log
+
+      - name: Собрать .ipa
+        run: |
+          set -euo pipefail
+          APP_PATH="build/DerivedData-ipa/Build/Products/Release-iphoneos/Ozzvuchka.app"
+          test -d "$APP_PATH" || { echo "::error::Нет .app"; exit 1; }
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          /usr/bin/zip -qry Ozzvuchka-unsigned.ipa Payload
+          shasum -a 256 Ozzvuchka-unsigned.ipa | tee Ozzvuchka-unsigned.ipa.sha256
+          ls -la
+
+      - name: Выложить .ipa
+        uses: actions/upload-artifact@v4
+        with:
+          name: Ozzvuchka-unsigned
+          path: |
+            build/ipa/Ozzvuchka-unsigned.ipa
+            build/ipa/Ozzvuchka-unsigned.ipa.sha256
+          retention-days: 30
+
+      - name: Лог сборки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-logs
+          path: build/archive.log
+          if-no-files-found: ignore
