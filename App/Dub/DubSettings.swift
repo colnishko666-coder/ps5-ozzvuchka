@@ -142,3 +142,29 @@ struct DubSettings: Codable, Equatable {
 	var sampleMilliseconds: Int = 250
 	var settleSeconds: Double = 0.55
 }
+
+/// Persists the dubbing settings, the way `SettingsStore` persists the stream ones.
+@Observable
+final class DubSettingsStore {
+	var settings: DubSettings {
+		didSet { save() }
+	}
+
+	@ObservationIgnored private let key = "dubSettings"
+
+	init() {
+		if let data = UserDefaults.standard.data(forKey: key),
+			let decoded = try? JSONDecoder().decode(DubSettings.self, from: data)
+		{
+			settings = decoded
+		} else {
+			settings = DubSettings()
+		}
+	}
+
+	private func save() {
+		if let data = try? JSONEncoder().encode(settings) {
+			UserDefaults.standard.set(data, forKey: key)
+		}
+	}
+}
