@@ -19,11 +19,15 @@ final class SubtitleOCR {
 	var onLine: ((String, Int) -> Void)?
 
 	private let queue = DispatchQueue(label: "ozz.dub.ocr", qos: .userInitiated)
+	/// Guards the fields the video thread reads: it never waits on the OCR work,
+	/// only on this lock for the length of a few comparisons
+	private let gate = NSLock()
 	private var busy = false
 	private var lastSample: CFTimeInterval = 0
 	private var interval: CFTimeInterval = 0.25
 	private var region: CGRect = SubtitleRegion.bottom.normalizedRect
 	private var languages: [String] = ["en-US"]
+	/// Read on the OCR queue only, written under `gate` so `offer` can see it
 	private var running = false
 
 	/// The line seen last time and how many reads in a row matched it
@@ -38,15 +42,20 @@ final class SubtitleOCR {
 			self.region = region.normalizedRect
 			self.languages = language.recognitionLanguages
 			self.interval = max(0.1, Double(sampleMilliseconds) / 1000)
+			self.gate.lock()
 			self.generation += 1
+			self.lastSample = 0
+			self.gate.unlock()
 		}
 	}
 
 	func start() {
 		queue.async { [weak self] in
 			guard let self else { return }
+			self.gate.lock()
 			self.running = true
 			self.lastSample = 0
+			self.gate.unlock()
 			self.candidate = ""
 			self.candidateReads = 0
 		}
@@ -55,7 +64,9 @@ final class SubtitleOCR {
 	func stop() {
 		queue.async { [weak self] in
 			guard let self else { return }
+			self.gate.lock()
 			self.running = false
+			self.gate.unlock()
 			self.candidate = ""
 			self.candidateReads = 0
 		}
@@ -65,16 +76,29 @@ final class SubtitleOCR {
 	/// throttle says this frame is due.
 	func offer(_ pixelBuffer: CVPixelBuffer) {
 		let now = CACurrentMediaTime()
-		guard now - lastSample >= interval, !busy else { return }
+		gate.lock()
+		guard now - lastSample >= interval, !busy else {
+			gate.unlock()
+			return
+		}
 		lastSample = now
 		busy = true
 		let generation = self.generation
+		gate.unlock()
+
 		CVPixelBufferRetain(pixelBuffer)
 		queue.async { [weak self] in
 			defer { CVPixelBufferRelease(pixelBuffer) }
 			guard let self else { return }
-			defer { self.busy = false }
-			guard self.running, generation == self.generation else { return }
+			defer {
+				self.gate.lock()
+				self.busy = false
+				self.gate.unlock()
+			}
+			self.gate.lock()
+			let live = self.running && generation == self.generation
+			self.gate.unlock()
+			guard live else { return }
 			self.recognise(pixelBuffer)
 		}
 	}
