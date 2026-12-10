@@ -28,6 +28,18 @@
 
 "%@ stats" = "%@ stats";
 
+"%@ — высокий женский" = "%@ — high female";
+
+"%@ — выше" = "%@ — higher";
+
+"%@ — женский" = "%@ — female";
+
+"%@ — мужской" = "%@ — male";
+
+"%@ — ниже" = "%@ — lower";
+
+"%@ — низкий мужской" = "%@ — low male";
+
 "%lld frames" = "%lld frames";
 
 "%lld per second" = "%lld per second";
@@ -662,47 +674,99 @@
 
 "on" = "on";
 
-"Английский" = "Английский";
+"Адрес вида https://remoteplay…?code=…" = "Address like https://remoteplay…?code=…";
 
-"Быстрее, иногда начнёт строку, которую игра ещё дописывает" = "Быстрее, иногда начнёт строку, которую игра ещё дописывает";
+"Адрес после входа" = "The address after signing in";
 
-"Весь экран" = "Весь экран";
+"Английский" = "English";
+
+"Быстрее, иногда начнёт строку, которую игра ещё дописывает" = "Faster; may start a line the game is still writing";
+
+"Весь экран" = "Whole screen";
 
 "Включена" = "Включена";
 
+"Войдите как обычно. Вы попадёте на пустую страницу или страницу с ошибкой на remoteplay.dl.playstation.net — так и должно быть. Скопируйте весь адрес из строки браузера и вернитесь сюда." = "Sign in as usual. You'll end up on a blank or error page on remoteplay.dl.playstation.net — that's expected. Copy the whole address from the browser and come back here.";
+
+"Войти через Safari" = "Sign in with Safari";
+
+"Вставить адрес" = "Paste the address";
+
+"Вставить код" = "Paste a code";
+
+"Вход в PSN" = "Sign in to PSN";
+
+"Вход через Safari" = "Sign in with Safari";
+
 "Выключена" = "Выключена";
 
-"Где искать текст" = "Где искать текст";
+"Где искать текст" = "Where to look for text";
 
-"Голос" = "Голос";
+"Говорящие" = "Speakers";
 
-"Громкость голоса" = "Громкость голоса";
+"Голос" = "Voice";
 
-"Если в игре две строки или подпись говорящего" = "Если в игре две строки или подпись говорящего";
+"Голос рассказчика" = "Narrator voice";
 
-"Если игра рисует свою полосу под субтитрами" = "Если игра рисует свою полосу под субтитрами";
+"Голоса по полу" = "Voices by gender";
 
-"Если субтитры выше центра экрана" = "Если субтитры выше центра экрана";
+"Громкость голоса" = "Voice volume";
 
-"Ждёт, пока строка дорисуется целиком" = "Ждёт, пока строка дорисуется целиком";
+"Если в игре две строки или подпись говорящего" = "For two-line subtitles or a speaker's name";
+
+"Если игра рисует свою полосу под субтитрами" = "When the game draws its own bar under the subtitles";
+
+"Если имя не узнать" = "When the name is unclear";
+
+"Если субтитр начинается с имени — «ДЖОН: Привет» или имя стоит строкой выше — озвучка даёт каждому персонажу свой голос: мужчине мужской, женщине женский. Один и тот же персонаж всегда говорит одним голосом, а двое мужчин в сцене звучат по-разному." = "When a subtitle starts with a name — \"JOHN: Hello\" or the name on the line above — each character gets a voice of their own: a man a male voice, a woman a female one. The same character always keeps the same voice, and two men in a scene don't sound alike.";
+
+"Если субтитры выше центра экрана" = "When subtitles sit above the middle of the screen";
+
+"Ждёт, пока строка дорисуется целиком" = "Waits until the line is complete";
+
+"Женский" = "Female";
+
+"Женский голос" = "Female voice";
+
+"Женских голосов в сцене: %lld" = "Female voices in a scene: %lld";
+
+"Закрыть" = "Close";
+
+"Из одного голоса iOS можно сделать несколько: озвучка меняет его высоту. Скачанные голоса — «Улучшенный» и «Премиум» в настройках iOS — звучат заметно лучше, чем изменение высоты, и подставляются первыми." = "Several voices are made from the one iOS provides by changing its pitch. Voices you download — Enhanced and Premium in iOS Settings — sound much better than a pitch change and are used first.";
 
 "Как в системе" = "Как в системе";
 
-"Когда говорить" = "Когда говорить";
+"Ключи доступа и менеджеры паролей не работают в окне внутри приложения. Войдите в Safari и вставьте полученный адрес — или вставьте один код." = "Passkeys and password managers don't work in a window inside the app. Sign in with Safari and paste the address you end up on — or just paste the code.";
 
-"Лучший доступный" = "Лучший доступный";
+"Когда говорить" = "When to speak";
 
-"Медленнее, но находит текст где угодно" = "Медленнее, но находит текст где угодно";
+"Код из адреса работает один раз и живёт несколько минут, поэтому вставляйте его сразу. Можно вставить и один код без адреса." = "The code in the address works once and expires after a few minutes, so paste it straight away. A bare code works too.";
+
+"Лучший доступный" = "Best available";
+
+"Медленнее, но находит текст где угодно" = "Slower, but finds text anywhere";
+
+"Мужских голосов в сцене: %lld" = "Male voices in a scene: %lld";
+
+"Мужской" = "Male";
+
+"Мужской голос" = "Male voice";
 
 "Настройки озвучки" = "Настройки озвучки";
 
-"Нижняя полоса" = "Нижняя полоса";
+"Не получается войти здесь?" = "Can't sign in here?";
 
-"Нижняя треть" = "Нижняя треть";
+"Не удалось получить ID аккаунта" = "Couldn't get account ID";
 
-"Нижняя треть без края" = "Нижняя треть без края";
+"Нижняя полоса" = "Bottom band";
 
-"Обычное место субтитров в играх — работает в большинстве" = "Обычное место субтитров в играх — работает в большинстве";
+"Нижняя треть" = "Lower third";
+
+"Нижняя треть без края" = "Lower third, off the edge";
+
+"ОК" = "OK";
+
+"Обычное место субтитров в играх — работает в большинстве" = "Where games usually put subtitles — works in most of them";
 
 "Озвучивать субтитры" = "Озвучивать субтитры";
 
@@ -710,43 +774,65 @@
 
 "Озвучка is free software under the GNU Affero General Public License v3. You can get its source, change it and share it under the same licence. Not affiliated with or endorsed by Sony Interactive Entertainment." = "Озвучка is free software under the GNU Affero General Public License v3. You can get its source, change it and share it under the same licence. Not affiliated with or endorsed by Sony Interactive Entertainment.";
 
-"Озвучка читает субтитры прямо из картинки, которую присылает PS5, и говорит их по-русски поверх игры. Камера не используется." = "Озвучка читает субтитры прямо из картинки, которую присылает PS5, и говорит их по-русски поверх игры. Камера не используется.";
+"Озвучка читает субтитры прямо из картинки, которую присылает PS5, и говорит их по-русски поверх игры. Камера не используется." = "Dub reads the subtitles straight off the picture the PS5 sends and speaks them in Russian over the game. No camera is used.";
 
-"Определять сам" = "Определять сам";
+"Определять сам" = "Detect automatically";
 
-"Отладка" = "Отладка";
+"Открыть Safari" = "Open Safari";
 
-"Показывать распознанную строку" = "Показывать распознанную строку";
+"Открыть вход в PSN в Safari" = "Open PSN sign-in in Safari";
 
-"Привет! Это голос, которым я буду озвучивать игру." = "Привет! Это голос, которым я буду озвучивать игру.";
+"Отладка" = "Debug";
 
-"Приглушать игру" = "Приглушать игру";
+"Отмена" = "Cancel";
 
-"Приглушение опускает звук игры, пока говорит голос. Более качественные русские голоса скачиваются в настройках iOS." = "Приглушение опускает звук игры, пока говорит голос. Более качественные русские голоса скачиваются в настройках iOS.";
+"Подобрать сам" = "Pick automatically";
 
-"Прослушать" = "Прослушать";
+"Показывать распознанную строку" = "Show the recognized line";
 
-"Распознавание" = "Распознавание";
+"Получаю ID аккаунта…" = "Getting your account ID…";
 
-"Русские голоса не найдены. Добавьте голос в Настройки › Универсальный доступ › Устный контент › Голоса › Русский." = "Русские голоса не найдены. Добавьте голос в Настройки › Универсальный доступ › Устный контент › Голоса › Русский.";
+"Привет! Так будет звучать этот голос в игре." = "Hello! This is how this voice will sound in the game.";
 
-"Русский" = "Русский";
+"Привет! Это голос, которым я буду озвучивать игру." = "Hello! This is the voice I'll dub the game with.";
 
-"С паузой" = "С паузой";
+"Приглушать игру" = "Duck the game";
 
-"Скорость речи" = "Скорость речи";
+"Приглушение опускает звук игры, пока говорит голос. Более качественные русские голоса скачиваются в настройках iOS." = "Ducking lowers the game audio while the voice talks. Better Russian voices are downloaded in iOS Settings.";
 
-"Сразу" = "Сразу";
+"Продолжить" = "Continue";
 
-"Строка появится внизу экрана во время игры. Помогает понять, правильно ли выбрана область субтитров." = "Строка появится внизу экрана во время игры. Помогает понять, правильно ли выбрана область субтитров.";
+"Прослушать" = "Listen";
 
-"Центр" = "Центр";
+"Различать говорящих" = "Tell speakers apart";
+
+"Распознавание" = "Recognition";
+
+"Рассказчик говорит строки без имени. Приглушение опускает звук игры, пока говорит голос. Более качественные русские голоса скачиваются в настройках iOS." = "The narrator speaks lines with no name. Ducking lowers the game audio while the voice talks. Better Russian voices are downloaded in iOS Settings.";
+
+"Русские голоса не найдены. Добавьте голос в Настройки › Универсальный доступ › Устный контент › Голоса › Русский." = "No Russian voices found. Add one in Settings › Accessibility › Spoken Content › Voices › Russian.";
+
+"Русский" = "Russian";
+
+"С паузой" = "With a pause";
+
+"Системный голос" = "System voice";
+
+"Скорость речи" = "Speaking rate";
+
+"Сразу" = "Right away";
+
+"Строка появится внизу экрана во время игры. Помогает понять, правильно ли выбрана область субтитров." = "The line appears at the bottom of the screen during play. It shows whether the subtitle area is set right.";
+
+"Центр" = "Centre";
 
 "Читает субтитры из картинки с PS5 и говорит их по-русски. Камера не используется, звук игры на время реплики приглушается." = "Читает субтитры из картинки с PS5 и говорит их по-русски. Камера не используется, звук игры на время реплики приглушается.";
 
-"Читать с экрана игры" = "Читать с экрана игры";
+"Читать с экрана игры" = "Read from the game screen";
 
-"Язык субтитров" = "Язык субтитров";
+"Это не похоже на адрес после входа. Он должен начинаться с %@ и содержать code=…" = "That doesn't look like the address after signing in. It should start with %@ and contain code=…";
+
+"Язык субтитров" = "Subtitle language";
 
 "…" = "…";
 

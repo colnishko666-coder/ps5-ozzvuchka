@@ -103,18 +103,6 @@ enum DubTiming: String, Codable, CaseIterable, Identifiable {
 	}
 }
 
-/// A Russian voice the app can speak with.
-struct DubVoice: Codable, Hashable, Identifiable {
-	/// AVSpeechSynthesisVoice identifier
-	var identifier: String
-	var name: String
-	var language: String
-	/// standard, enhanced or premium
-	var quality: String
-
-	var id: String { identifier }
-}
-
 /// Everything the dubbing layer remembers between streams.
 struct DubSettings: Codable, Equatable {
 	var enabled = false
@@ -124,8 +112,46 @@ struct DubSettings: Codable, Equatable {
 	var subtitleLanguage: SubtitleLanguage = .english
 	var timing: DubTiming = .prompt
 
-	/// Voice identifier; empty means "whatever the system offers for ru-RU"
-	var voiceIdentifier = ""
+	/// Voice profile ids (see VoiceCatalog); empty means "pick automatically"
+	var narratorVoiceID = ""
+	var maleVoiceID = ""
+	var femaleVoiceID = ""
+	/// Tell speakers apart by the name in front of the line ("JOHN: …")
+	var detectSpeakers = true
+	/// Which voice speaks when no name can be recognised
+	var unknownSpeaker: VoiceGender = .female
+	/// How many distinct voices each gender is spread over, so a crowd doesn't
+	/// sound like one person
+	var malesPerGender = 2
+	var femalesPerGender = 2
+
+	/// Settings saved before the voice catalog existed: one choice, no speakers
+	var migratedFromSingleVoice = false
+
+	init() {}
+
+	init(from decoder: Decoder) throws {
+		let c = try decoder.container(keyedBy: CodingKeys.self)
+		enabled = try c.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
+		readSubtitles = try c.decodeIfPresent(Bool.self, forKey: .readSubtitles) ?? true
+		region = try c.decodeIfPresent(SubtitleRegion.self, forKey: .region) ?? .bottom
+		subtitleLanguage = try c.decodeIfPresent(SubtitleLanguage.self, forKey: .subtitleLanguage) ?? .english
+		timing = try c.decodeIfPresent(DubTiming.self, forKey: .timing) ?? .prompt
+		narratorVoiceID = try c.decodeIfPresent(String.self, forKey: .narratorVoiceID) ?? ""
+		maleVoiceID = try c.decodeIfPresent(String.self, forKey: .maleVoiceID) ?? ""
+		femaleVoiceID = try c.decodeIfPresent(String.self, forKey: .femaleVoiceID) ?? ""
+		detectSpeakers = try c.decodeIfPresent(Bool.self, forKey: .detectSpeakers) ?? true
+		unknownSpeaker = try c.decodeIfPresent(VoiceGender.self, forKey: .unknownSpeaker) ?? .female
+		malesPerGender = try c.decodeIfPresent(Int.self, forKey: .malesPerGender) ?? 2
+		femalesPerGender = try c.decodeIfPresent(Int.self, forKey: .femalesPerGender) ?? 2
+		volume = try c.decodeIfPresent(Double.self, forKey: .volume) ?? 0.9
+		duckGameAudio = try c.decodeIfPresent(Double.self, forKey: .duckGameAudio) ?? 0.65
+		rate = try c.decodeIfPresent(Double.self, forKey: .rate) ?? 1.05
+		showCapturedText = try c.decodeIfPresent(Bool.self, forKey: .showCapturedText) ?? false
+		quietStart = try c.decodeIfPresent(Bool.self, forKey: .quietStart) ?? false
+		sampleMilliseconds = try c.decodeIfPresent(Int.self, forKey: .sampleMilliseconds) ?? 250
+		settleSeconds = try c.decodeIfPresent(Double.self, forKey: .settleSeconds) ?? 0.55
+	}
 	/// 0...1, speaks over the game audio
 	var volume: Double = 0.9
 	/// 0...1, how far the game audio drops while the voice talks. 0 keeps it as is

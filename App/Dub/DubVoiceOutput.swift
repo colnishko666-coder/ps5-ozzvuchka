@@ -5,23 +5,30 @@ import Foundation
 ///
 /// Uses AVSpeechSynthesizer with a Russian voice. iOS ships a "standard" voice
 /// and the user can add "enhanced" or "premium" ones in Settings › Accessibility
-/// › Spoken Content › Voices, which sound considerably better; the best one
-/// installed is picked automatically.
+/// › Spoken Content › Voices, which sound considerably better; those are picked
+/// up automatically and offered first.
 ///
-/// Speech is serialised: one line at a time, newest wins, and while the voice
-/// talks the game audio is ducked so the line can be heard.
+/// A line can be spoken by any of several voices (see VoiceCatalog), so a man
+/// and a woman in the same scene don't sound the same. Speech is serialised:
+/// one line at a time, newest wins, and while the voice talks the game audio is
+/// ducked so the line can be heard.
 final class DubVoiceOutput: NSObject {
 	/// How loud the game audio should be right now, 0...1. Called on the main thread.
 	var onDuck: ((Float) -> Void)?
-	/// What is being spoken, for the on-screen indicator
+	/// What is being spoken and by which voice, for the on-screen indicator
 	var onSpeaking: ((String?) -> Void)?
+
+	/// A line waiting for its turn, with the voice that should say it
+	private struct Pending {
+		let text: String
+		let profile: VoiceProfile?
+	}
 
 	private let synthesizer = AVSpeechSynthesizer()
 	/// Lines waiting to be spoken. Subtitle lines are short, so a small queue is enough.
-	private var pending: [String] = []
+	private var pending: [Pending] = []
 	private var speaking = false
 	private var settings = DubSettings()
-	private var voice: AVSpeechSynthesisVoice?
 
 	override init() {
 		super.init()
@@ -30,57 +37,16 @@ final class DubVoiceOutput: NSObject {
 
 	func configure(_ settings: DubSettings) {
 		self.settings = settings
-		voice = Self.voice(for: settings)
 	}
 
-	/// Russian voices the device offers, best first
-	static func availableVoices() -> [DubVoice] {
-		AVSpeechSynthesisVoice.speechVoices()
-			.filter { $0.language.hasPrefix("ru") }
-			.map {
-				DubVoice(
-					identifier: $0.identifier, name: $0.name, language: $0.language,
-					quality: qualityName($0.quality))
-			}
-			.sorted { rank($0.quality) > rank($1.quality) }
-	}
-
-	private static func rank(_ quality: String) -> Int {
-		switch quality {
-		case "premium": 3
-		case "enhanced": 2
-		default: 1
-		}
-	}
-
-	private static func qualityName(_ quality: AVSpeechSynthesisVoiceQuality) -> String {
-		switch quality {
-		case .premium: "premium"
-		case .enhanced: "enhanced"
-		default: "standard"
-		}
-	}
-
-	private static func voice(for settings: DubSettings) -> AVSpeechSynthesisVoice? {
-		if !settings.voiceIdentifier.isEmpty,
-			let chosen = AVSpeechSynthesisVoice(identifier: settings.voiceIdentifier)
-		{
-			return chosen
-		}
-		// The best Russian voice installed, else whatever iOS picks for the language
-		let russian = AVSpeechSynthesisVoice.speechVoices()
-			.filter { $0.language.hasPrefix("ru") }
-			.sorted { $0.quality.rawValue > $1.quality.rawValue }
-		return russian.first ?? AVSpeechSynthesisVoice(language: "ru-RU")
-	}
-
-	/// Speaks a line. A line already queueing is dropped: a game that changes
-	/// its subtitle faster than it can be read must not build a backlog.
-	func speak(_ text: String) {
+	/// Speaks a line in the given voice. A line already queueing is dropped: a
+	/// game that changes its subtitle faster than it can be read must not build
+	/// a backlog.
+	func speak(_ text: String, profile: VoiceProfile?) {
 		let line = text.trimmingCharacters(in: .whitespacesAndNewlines)
 		guard !line.isEmpty else { return }
 		pending.removeAll()
-		pending.append(line)
+		pending.append(Pending(text: line, profile: profile))
 		next()
 	}
 
@@ -95,12 +61,16 @@ final class DubVoiceOutput: NSObject {
 		pending.removeFirst()
 		speaking = true
 		onDuck?(Float(max(0, 1 - settings.duckGameAudio)))
-		onSpeaking?(line)
+		onSpeaking?(line.text)
 
-		let utterance = AVSpeechUtterance(string: line)
-		utterance.voice = voice ?? AVSpeechSynthesisVoice(language: "ru-RU")
+		let utterance = AVSpeechUtterance(string: line.text)
+		utterance.voice = line.profile.flatMap(VoiceCatalog.voice(for:)) ?? AVSpeechSynthesisVoice(language: "ru-RU")
 		utterance.volume = Float(settings.volume)
-		utterance.rate = AVSpeechUtteranceDefaultSpeechRate * Float(max(0.5, min(2, settings.rate)))
+		utterance.rate = AVSpeechUtteranceDefaultSpeechRate
+			* Float(max(0.5, min(2, settings.rate)))
+			* (line.profile?.rateScale ?? 1)
+		// -1...1, where 0 is the voice's normal pitch; 1 means no change
+		utterance.pitchMultiplier = max(0.5, min(2, line.profile?.pitch ?? 1))
 		utterance.preUtteranceDelay = 0
 		utterance.postUtteranceDelay = 0
 		synthesizer.speak(utterance)
@@ -124,11 +94,11 @@ extension DubVoiceOutput: AVSpeechSynthesizerDelegate {
 	}
 }
 
-/// A throwaway voice, used by the "try it" button on the settings page.
+/// A throwaway voice, used by the "try it" buttons on the settings page.
 enum DubVoicePreview {
 	private static var shared: DubVoiceOutput?
 
-	static func speak(_ text: String, settings: DubSettings) {
+	static func speak(_ text: String, profile: VoiceProfile?, settings: DubSettings) {
 		let output: DubVoiceOutput
 		if let existing = shared {
 			output = existing
@@ -137,6 +107,6 @@ enum DubVoicePreview {
 			shared = output
 		}
 		output.configure(settings)
-		output.speak(text)
+		output.speak(text, profile: profile)
 	}
 }

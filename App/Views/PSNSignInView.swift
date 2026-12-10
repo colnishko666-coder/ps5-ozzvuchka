@@ -6,93 +6,150 @@ import WebKit
 ///
 /// Passkeys and third-party password managers (Dashlane etc.) don't work inside
 /// an app's web view unless the app owns the website's domain, so there's also
-/// a Safari route: sign in there, then paste the URL Sony redirects to.
+/// a Safari route: sign in there, then paste the URL Sony redirects to. The app
+/// opens that route by itself when the web view can't give a code, rather than
+/// asking the user to pick.
 struct PSNSignInView: View {
 	let onAccountID: (String) -> Void
 	@Environment(\.dismiss) private var dismiss
 	@Environment(\.openURL) private var openURL
 	@AppStorage("psnSignInUseSafari") private var useSafari = false
+	/// The Safari route's URL arrives by copying it; this is what was pasted
 	@State private var pasted = ""
 	@State private var working = false
 	@State private var error: String?
+	/// The web view said it is stuck (a passkey page, a dead redirect)
+	@State private var webViewStuck = false
+	@State private var showingPaste = false
 
 	var body: some View {
 		NavigationStack {
 			ZStack {
-				if useSafari {
-					safariFlow
-				} else {
-					VStack(spacing: 0) {
-						PSNWebView { code in Task { await finish(code: code) } }
+				VStack(spacing: 0) {
+					PSNWebView(
+						onRedirect: { code in Task { await finish(code: code) } },
+						onStuck: { if !useSafari { webViewStuck = true } }
+					)
+					.overlay {
+						if webViewStuck && !working {
+							stuckBanner
+						}
+					}
+					HStack(spacing: 12) {
 						Button {
-							useSafari = true
+							openURL(PSNAuth.loginURL)
+							showingPaste = true
 						} label: {
-							Label("Passkey or password manager not working? Use Safari", systemImage: "safari")
+							Label("Войти через Safari", systemImage: "safari")
 								.font(.callout)
 								.frame(maxWidth: .infinity)
 						}
-						.padding(12)
-						.background(.bar)
+						Button {
+							showingPaste = true
+						} label: {
+							Label("Вставить код", systemImage: "doc.on.clipboard")
+								.font(.callout)
+								.frame(maxWidth: .infinity)
+						}
 					}
+					.padding(12)
+					.background(.bar)
 				}
 				if working {
 					Color.black.opacity(0.4).ignoresSafeArea()
-					ProgressView("Getting your account ID…")
+					ProgressView("Получаю ID аккаунта…")
 						.padding()
 						.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12))
 				}
 			}
-			.navigationTitle("Sign in to PSN")
+			.navigationTitle("Вход в PSN")
 			.navigationBarTitleDisplayMode(.inline)
 			.toolbar {
-				ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+				ToolbarItem(placement: .cancellationAction) { Button("Отмена") { dismiss() } }
 			}
-			.alert("Couldn't get account ID", isPresented: .constant(error != nil)) {
-				// In the paste flow, stay put so the URL can be fixed or re-pasted
-				Button("OK") { error = nil; if !useSafari { dismiss() } }
+			.sheet(isPresented: $showingPaste) {
+				pasteSheet
+			}
+			.alert("Не удалось получить ID аккаунта", isPresented: .constant(error != nil)) {
+				Button("ОК") { error = nil }
 			} message: {
 				Text(error ?? "")
 			}
 		}
 	}
 
-	private var safariFlow: some View {
-		Form {
-			Section {
-				Button {
+	/// Shown over the page when the web view can't finish the sign-in
+	private var stuckBanner: some View {
+		VStack(spacing: 10) {
+			Image(systemName: "safari")
+				.font(.largeTitle)
+			Text("Не получается войти здесь?")
+				.font(.headline)
+			Text("Ключи доступа и менеджеры паролей не работают в окне внутри приложения. Войдите в Safari и вставьте полученный адрес — или вставьте один код.")
+				.font(.footnote)
+				.multilineTextAlignment(.center)
+			HStack(spacing: 12) {
+				Button("Открыть Safari") {
 					openURL(PSNAuth.loginURL)
-				} label: {
-					Label("Open PSN sign-in in Safari", systemImage: "safari")
+					showingPaste = true
 				}
-			} footer: {
-				Text("Sign in with your passkey or password manager as usual. You'll end up on a blank or error page on remoteplay.dl.playstation.net. That's expected: tap the address bar, copy the whole URL and come back here.")
+				.buttonStyle(.borderedProminent)
+				Button("Вставить адрес") { showingPaste = true }
+					.buttonStyle(.bordered)
 			}
+		}
+		.padding(20)
+		.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 16))
+		.padding(24)
+	}
 
-			Section {
-				PasteButton(payloadType: String.self) { strings in
-					guard let first = strings.first else { return }
-					Task { @MainActor in
-						pasted = first
-						await submitPasted()
+	private var pasteSheet: some View {
+		NavigationStack {
+			Form {
+				Section {
+					Button {
+						openURL(PSNAuth.loginURL)
+					} label: {
+						Label("Открыть вход в PSN в Safari", systemImage: "safari")
 					}
+				} footer: {
+					Text("Войдите как обычно. Вы попадёте на пустую страницу или страницу с ошибкой на remoteplay.dl.playstation.net — так и должно быть. Скопируйте весь адрес из строки браузера и вернитесь сюда.")
 				}
-				TextField("https://remoteplay.dl.playstation.net/…?code=…", text: $pasted, axis: .vertical)
-					.textInputAutocapitalization(.never)
-					.autocorrectionDisabled()
-					.keyboardType(.URL)
-					.font(.callout.monospaced())
-					.lineLimit(1...4)
-				Button("Continue") { Task { await submitPasted() } }
-					.disabled(pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-			} header: {
-				Text("Paste the redirect URL")
-			} footer: {
-				Text("The code in the URL only works once and expires after a few minutes, so paste it soon after signing in.")
-			}
 
-			Section {
-				Button("Sign in inside the app instead") { useSafari = false }
-					.font(.callout)
+				Section {
+					PasteButton(payloadType: String.self) { strings in
+						guard let first = strings.first else { return }
+						Task { @MainActor in
+							pasted = first
+							await submitPasted()
+						}
+					}
+					TextField("Адрес вида https://remoteplay…?code=…", text: $pasted, axis: .vertical)
+						.textInputAutocapitalization(.never)
+						.autocorrectionDisabled()
+						.keyboardType(.URL)
+						.font(.callout.monospaced())
+						.lineLimit(1...4)
+					Button("Продолжить") { Task { await submitPasted() } }
+						.disabled(pasted.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+				} header: {
+					Text("Адрес после входа")
+				} footer: {
+					Text("Код из адреса работает один раз и живёт несколько минут, поэтому вставляйте его сразу. Можно вставить и один код без адреса.")
+				}
+			}
+			.navigationTitle("Вход через Safari")
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				ToolbarItem(placement: .cancellationAction) { Button("Закрыть") { showingPaste = false } }
+			}
+			.onAppear {
+				// Offer the clipboard straight away: it is what the Safari route produces
+				if pasted.isEmpty, let clip = UIPasteboard.general.string,
+					PSNAuth.code(fromPasted: clip) != nil
+				{
+					pasted = clip
+				}
 			}
 		}
 	}
@@ -100,7 +157,7 @@ struct PSNSignInView: View {
 	@MainActor
 	private func submitPasted() async {
 		guard let code = PSNAuth.code(fromPasted: pasted) else {
-			error = L("That doesn't look like the redirect URL. It should start with %@ and contain code=…", PSNAuth.redirectPrefix)
+			error = L("Это не похоже на адрес после входа. Он должен начинаться с %@ и содержать code=…", PSNAuth.redirectPrefix)
 			return
 		}
 		await finish(code: code)
@@ -110,12 +167,14 @@ struct PSNSignInView: View {
 	private func finish(code: String?) async {
 		guard !working else { return }
 		guard let code else {
+			// A redirect without a code is what a declined or expired sign-in looks like
 			error = PSNAuth.Failure.noCode.localizedDescription
 			return
 		}
 		working = true
 		do {
 			let id = try await PSNAuth.accountID(forCode: code)
+			showingPaste = false
 			onAccountID(id)
 			dismiss()
 		} catch {
@@ -127,8 +186,10 @@ struct PSNSignInView: View {
 
 private struct PSNWebView: UIViewRepresentable {
 	let onRedirect: (String?) -> Void
+	/// Called when the page ends up somewhere that will never produce a code
+	let onStuck: () -> Void
 
-	func makeCoordinator() -> Coordinator { Coordinator(onRedirect: onRedirect) }
+	func makeCoordinator() -> Coordinator { Coordinator(onRedirect: onRedirect, onStuck: onStuck) }
 
 	func makeUIView(context: Context) -> WKWebView {
 		let config = WKWebViewConfiguration()
@@ -144,9 +205,13 @@ private struct PSNWebView: UIViewRepresentable {
 
 	final class Coordinator: NSObject, WKNavigationDelegate {
 		let onRedirect: (String?) -> Void
+		let onStuck: () -> Void
 		private var done = false
 
-		init(onRedirect: @escaping (String?) -> Void) { self.onRedirect = onRedirect }
+		init(onRedirect: @escaping (String?) -> Void, onStuck: @escaping () -> Void) {
+			self.onRedirect = onRedirect
+			self.onStuck = onStuck
+		}
 
 		func webView(
 			_ webView: WKWebView, decidePolicyFor action: WKNavigationAction,
@@ -159,7 +224,31 @@ private struct PSNWebView: UIViewRepresentable {
 			decisionHandler(.cancel)
 			guard !done else { return }
 			done = true
-			onRedirect(PSNAuth.code(fromRedirect: url))
+			let code = PSNAuth.code(fromRedirect: url)
+			let notify = onRedirect
+			DispatchQueue.main.async { notify(code) }
+		}
+
+		func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
+			reportStuck()
+		}
+
+		func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+			reportStuck()
+		}
+
+		/// Passkey pages and Sony's error page both leave the user with nowhere to go
+		func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+			guard let url = webView.url?.absoluteString else { return }
+			if url.contains("error") || url.contains("passkey") || url.contains("webauthn") {
+				reportStuck()
+			}
+		}
+
+		/// WebKit calls these off the main thread; the banner is SwiftUI state
+		private func reportStuck() {
+			let notify = onStuck
+			DispatchQueue.main.async { notify() }
 		}
 	}
 }

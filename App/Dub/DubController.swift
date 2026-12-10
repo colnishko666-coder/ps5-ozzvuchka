@@ -29,9 +29,12 @@ final class DubController {
 	private(set) var speakingLine: String?
 	/// Last few lines, for the in-app log
 	private(set) var recent: [String] = []
+	/// Who is on screen right now, for the overlay
+	private(set) var currentSpeaker: String?
 
 	private let ocr = SubtitleOCR()
 	private let voice = DubVoiceOutput()
+	private let casting: SpeakerCasting
 
 	/// Called with a new game-audio volume, 0...1, when the voice starts or stops
 	var onDuckGameAudio: ((Float) -> Void)? {
@@ -47,6 +50,7 @@ final class DubController {
 
 	init(settings: DubSettings) {
 		self.settings = settings
+		self.casting = SpeakerCasting(settings: settings)
 		ocr.onLine = { [weak self] line, reads in
 			DispatchQueue.main.async {
 				self?.received(line, reads: reads)
@@ -63,12 +67,14 @@ final class DubController {
 			region: settings.region, language: settings.subtitleLanguage,
 			sampleMilliseconds: settings.sampleMilliseconds)
 		voice.configure(settings)
+		casting.update(settings)
 		if settings.enabled, settings.readSubtitles {
 			ocr.start()
 		} else {
 			ocr.stop()
 			voice.stop()
 			capturedLine = ""
+			casting.reset()
 		}
 	}
 
@@ -93,9 +99,9 @@ final class DubController {
 		ocr.offer(pixelBuffer)
 	}
 
-	/// Speaks arbitrary text, for the "test the voice" button
-	func preview(_ text: String) {
-		voice.speak(text)
+	/// Speaks arbitrary text, for the "test the voice" buttons
+	func preview(_ text: String, profile: VoiceProfile? = nil) {
+		voice.speak(text, profile: profile ?? VoiceCatalog.fallback(preferred: settings.narratorVoiceID))
 	}
 
 	// MARK: - Deciding what to say (main thread)
@@ -131,8 +137,12 @@ final class DubController {
 
 		lastSpoken = line
 		lastSpokenAt = now
-		record(line)
-		voice.speak(line)
+
+		let cast = casting.cast(line, at: now)
+		currentSpeaker = cast.line.speaker
+		guard !cast.line.text.isEmpty else { return }
+		record(cast.line.text)
+		voice.speak(cast.line.text, profile: cast.profile)
 	}
 
 	/// True when `line` says the same thing as `previous`: equal, or one is a

@@ -246,7 +246,7 @@ struct StreamView: View {
 			if let session, dubSettingsStore.settings.enabled,
 				dubSettingsStore.settings.showCapturedText, !session.dub.capturedLine.isEmpty
 			{
-				dubCaption(session.dub.capturedLine)
+				dubCaption(session.dub.capturedLine, speaker: session.dub.currentSpeaker)
 			}
 
 			if showSettingsHint && !showMenuButton && !marketingScreenshotMode {
@@ -751,10 +751,17 @@ struct StreamView: View {
 	}
 
 	/// The line the dubbing layer currently reads, for tuning the subtitle region
-	private func dubCaption(_ line: String) -> some View {
+	private func dubCaption(_ line: String, speaker: String?) -> some View {
 		VStack {
 			Spacer()
-			Text(line)
+			VStack(spacing: 3) {
+				if let speaker {
+					Text(speaker)
+						.font(.caption2.weight(.semibold))
+						.foregroundStyle(.yellow)
+				}
+				Text(line)
+			}
 				.font(.footnote)
 				.foregroundStyle(.white)
 				.padding(.horizontal, 10)
