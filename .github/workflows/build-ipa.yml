@@ -75,7 +75,7 @@ jobs:
       - name: Собрать ядро ChiakiKit
         env:
           SLICES: ios
-        run: scripts/build-chiaki.sh
+        run: bash scripts/build-chiaki.sh
 
       - name: Сгенерировать Xcode-проект
         run: xcodegen generate --spec project.yml
