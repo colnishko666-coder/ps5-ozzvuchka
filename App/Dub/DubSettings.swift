@@ -25,7 +25,7 @@ enum SubtitleRegion: String, Codable, CaseIterable, Identifiable {
 		switch self {
 		case .bottom: "Нижняя полоса"
 		case .bottomTall: "Нижняя треть"
-		case lowerThird: "Нижняя треть без края"
+		case .lowerThird: "Нижняя треть без края"
 		case .center: "Центр"
 		case .wholeScreen: "Весь экран"
 		}

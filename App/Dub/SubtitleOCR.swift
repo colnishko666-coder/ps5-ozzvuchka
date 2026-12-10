@@ -86,9 +86,9 @@ final class SubtitleOCR {
 		let generation = self.generation
 		gate.unlock()
 
-		CVPixelBufferRetain(pixelBuffer)
-		queue.async { [weak self] in
-			defer { CVPixelBufferRelease(pixelBuffer) }
+		// A local reference keeps the buffer alive until the OCR work is done;
+		// CoreVideo objects are managed by ARC in Swift, so no explicit retain
+		queue.async { [weak self, pixelBuffer] in
 			guard let self else { return }
 			defer {
 				self.gate.lock()
