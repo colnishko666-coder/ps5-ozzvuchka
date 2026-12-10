@@ -58,7 +58,7 @@ final class LanguageStore {
 	}
 }
 /// Sends every localized lookup to the chosen language's bundle.
-private final class LanguageBundle: Bundle {
+private final class LanguageBundle: Bundle, @unchecked Sendable {
 	/// Set once at launch and by the language picker, both on the main thread
 	static var current: Bundle = .main
 

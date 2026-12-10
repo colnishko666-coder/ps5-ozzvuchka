@@ -5,6 +5,11 @@ import SwiftUI
 enum AppInfo {
 	private static let info = Bundle.main.infoDictionary
 
+	/// The app's own name, for sentences that mention it
+	static var name: String {
+		(info?["CFBundleDisplayName"] as? String) ?? "Озвучка"
+	}
+
 	static var version: String {
 		let short = info?["CFBundleShortVersionString"] as? String ?? "?"
 		let build = info?["CFBundleVersion"] as? String ?? "?"
