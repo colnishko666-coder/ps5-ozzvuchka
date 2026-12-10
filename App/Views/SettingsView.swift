@@ -273,14 +273,14 @@ private struct ControllerSettingsPage: View {
 			}
 
 			Section {
-				Toggle("\(DeviceLayout.isPad ? "iPad" : "Phone") gyro for motion controls", isOn: $settings.phoneMotion)
+				Toggle(L("%@ gyro for motion controls", DeviceLayout.isPad ? L("iPad") : L("Phone")), isOn: $settings.phoneMotion)
 				SettingsLink(title: "Gyro aiming", systemImage: "scope", value: settings.gyroAim.label) {
 					GyroAimSettingsPage(settings: $settings)
 				}
 			} header: {
 				Text("Motion")
 			} footer: {
-				Text("Controllers with a gyro (DualSense, DualShock 4, GameSir G8+ in its iOS mode) send their own motion. The \(DeviceLayout.deviceNoun)'s gyro covers virtual controls and controllers without motion sensors, like a Backbone.")
+				Text(L("Controllers with a gyro (DualSense, DualShock 4, GameSir G8+ in its iOS mode) send their own motion. The %@'s gyro covers virtual controls and controllers without motion sensors, like a Backbone.", DeviceLayout.deviceNoun))
 			}
 
 			Section {
@@ -401,7 +401,7 @@ private struct AudioSettingsPage: View {
 					}
 			} footer: {
 				if micDenied {
-					Text("Озвучка doesn't have access to the microphone. Turn it on in Settings › Apps › Озвучка.")
+					Text(L("%@ doesn't have access to the microphone. Turn it on in Settings › Apps › %@.", AppInfo.name, AppInfo.name))
 				}
 				Text("Sends your voice to the PS5 for game and party chat. Tap the mic button in the bottom-left corner of the stream to mute it.")
 				Text("On the phone's speaker, echo cancellation stops your party hearing the game. With AirPods or other Bluetooth headphones the phone's mic is used, unless you're on iOS 26 with AirPods that support high-quality recording.")
@@ -410,7 +410,7 @@ private struct AudioSettingsPage: View {
 				Toggle("Keep playing in the background", isOn: $settings.backgroundAudio)
 			} footer: {
 				Text("The game audio keeps playing when you switch to another app, and the stream stays connected for as long as you're away. The picture and controller pause, and the microphone is muted until you come back.")
-				Text("When it's off, or another app starts playing audio, iOS only gives Озвучка about 30 seconds before it disconnects. It reconnects when you come back.")
+				Text(L("When it's off, or another app starts playing audio, iOS only gives %@ about 30 seconds before it disconnects. It reconnects when you come back.", AppInfo.name))
 			}
 		}
 		.settingsPage("Audio")
@@ -437,7 +437,7 @@ private struct DebugSettingsPage: View {
 			Section {
 				Toggle("Frame capture button", isOn: $settings.frameCapture)
 			} footer: {
-				Text("Adds a button at the bottom left of the stream that saves the last couple of seconds of frames, real and generated, to \(DeviceLayout.filesLocation) › Frame captures. Uses up to about 800 MB of memory while on.")
+				Text(L("Adds a button at the bottom left of the stream that saves the last couple of seconds of frames, real and generated, to %@ › Frame captures. Uses up to about 800 MB of memory while on.", DeviceLayout.filesLocation))
 			}
 		}
 		.settingsPage("Debug")
@@ -461,7 +461,7 @@ struct VideoSettingsSection: View {
 			}
 			VStack(alignment: .leading) {
 				HStack {
-					Text(bitrateTitle ?? (settings.autoBitrate ? "Starting bitrate" : "Bitrate"))
+					Text(bitrateTitle ?? (settings.autoBitrate ? L("Starting bitrate") : L("Bitrate")))
 					Spacer()
 					Text("\(settings.bitrateMbps) Mbps").foregroundStyle(.secondary).monospacedDigit()
 				}
@@ -473,7 +473,7 @@ struct VideoSettingsSection: View {
 			.disabled(settings.hdr)
 			Toggle("HDR", isOn: $settings.hdr)
 		} header: {
-			Text(customConsoleName.map { "Video for \($0)" } ?? "Video")
+			Text(customConsoleName.map { L("Video for %@", $0) } ?? L("Video"))
 		} footer: {
 			Text("PS5 Remote Play tops out at 1080p60. HDR needs H.265 and HDR turned on in the PS5's video output settings. Changing these reconnects the stream.")
 			Text("The PS5 may cap the bitrate below what you ask for, so watch the stats overlay. Above 100 Mbps needs a strong connection (ideally the PS5 on Ethernet and 5 GHz or 6 GHz Wi-Fi) or you may see stutter.")
@@ -493,7 +493,7 @@ struct NetworkSettingsSections: View {
 		Section {
 			Toggle("Smooth network hiccups", isOn: $settings.networkSmoothing)
 		} header: {
-			Text(customConsoleName.map { "Network for \($0)" } ?? "Network")
+			Text(customConsoleName.map { L("Network for %@", $0) } ?? L("Network"))
 		} footer: {
 			Text("For Wi-Fi that stutters. Waits a little longer for late video, keeps the picture moving (briefly smeared) instead of freezing when a frame is lost, and evens out uneven frames by holding one or two back. That adds up to about 17 ms per frame held, only while the network is acting up, and goes back to normal once it's calm. The stats overlay shows what it's doing. Changing this reconnects the stream.")
 		}
@@ -566,12 +566,12 @@ struct ConsoleSettingsView: View {
 					} header: {
 						Text("Remote address")
 					} footer: {
-						Text("For playing away from home without PSN. When \(console.name) isn't found on the local network, the app uses this address instead, such as your home's public IP or a dynamic DNS name. Your router needs to forward TCP 9295 and UDP 9295, 9296, 9297 and 9302 to \(console.name), which should have a reserved local IP. IPv4 only.")
+						Text(L("For playing away from home without PSN. When %@ isn't found on the local network, the app uses this address instead, such as your home's public IP or a dynamic DNS name. Your router needs to forward TCP 9295 and UDP 9295, 9296, 9297 and 9302 to %@, which should have a reserved local IP. IPv4 only.", console.name, console.name))
 					}
 					Section {
 						Toggle("Custom settings", isOn: custom)
 					} footer: {
-						Text("Give \(console.name) its own video and network settings, for example when it's on Ethernet and your other console is on Wi-Fi. Display and controller settings are always shared. While you play \(console.name), changes to video and network settings in the stream menu are saved here.")
+						Text(L("Give %@ its own video and network settings, for example when it's on Ethernet and your other console is on Wi-Fi. Display and controller settings are always shared. While you play %@, changes to video and network settings in the stream menu are saved here.", console.name, console.name))
 					}
 					if console.customSettings != nil {
 						VideoSettingsSection(settings: settings, customConsoleName: console.name)
@@ -593,11 +593,13 @@ struct ConsoleSettingsView: View {
 struct SettingsView: View {
 	@Environment(SettingsStore.self) private var store
 	@Environment(DubSettingsStore.self) private var dubStore
+	@Environment(LanguageStore.self) private var languageStore
 	@Environment(\.dismiss) private var dismiss
 
 	var body: some View {
 		@Bindable var store = store
 		@Bindable var dub = dubStore
+		@Bindable var language = languageStore
 		NavigationStack {
 			Form {
 				SettingsLink(title: "Озвучка", systemImage: "waveform.and.mic",
@@ -608,6 +610,28 @@ struct SettingsView: View {
 						.navigationBarTitleDisplayMode(.inline)
 				}
 				StreamSettingsForm(settings: $store.settings, showsControllerTest: true)
+				Section {
+					NavigationLink {
+						Form {
+							Section {
+								Picker("Interface language", selection: $language.language) {
+									ForEach(AppLanguage.allCases) { Text($0.label).tag($0) }
+								}
+								.pickerStyle(.inline)
+							} footer: {
+								Text("The dubbing voice always speaks Russian; this only changes the app's own text.")
+							}
+						}
+						.navigationTitle("Language")
+						.navigationBarTitleDisplayMode(.inline)
+					} label: {
+						LabeledContent {
+							Text(language.language.label)
+						} label: {
+							Label("Language", systemImage: "globe")
+						}
+					}
+				}
 				HelpSection()
 				AboutSection()
 			}

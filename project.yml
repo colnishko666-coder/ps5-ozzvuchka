@@ -3,6 +3,8 @@ options:
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
+  # English is the development language; Russian ships alongside it
+  developmentLanguage: en
 settings:
   base:
     SWIFT_VERSION: "5.0"
@@ -17,6 +19,7 @@ targets:
   Ozzvuchka:
     type: application
     platform: iOS
+    # App/Resources/*.lproj are picked up as localisations by XcodeGen
     sources:
       - App
     dependencies:
@@ -40,6 +43,11 @@ targets:
       path: App/Info.plist
       properties:
         CFBundleDisplayName: Озвучка
+        # Interface languages the app carries; the language picker switches between them
+        CFBundleLocalizations:
+          - en
+          - ru
+        CFBundleDevelopmentRegion: en
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         OzzSourceRef: $(OZZ_SOURCE_REF)

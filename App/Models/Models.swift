@@ -104,7 +104,7 @@ enum VideoCodecChoice: String, Codable, CaseIterable, Identifiable {
 	case h264
 
 	var id: String { rawValue }
-	var label: String { self == .h265 ? "H.265 (HEVC)" : "H.264" }
+	var label: String { self == .h265 ? L("H.265 (HEVC)") : L("H.264") }
 }
 
 enum DisplayMode: String, Codable, CaseIterable, Identifiable {
@@ -114,7 +114,7 @@ enum DisplayMode: String, Codable, CaseIterable, Identifiable {
 	case zoom
 
 	var id: String { rawValue }
-	var label: String { self == .fit ? "Fit" : "Zoom to fill" }
+	var label: String { self == .fit ? L("Fit") : L("Zoom to fill") }
 }
 
 
@@ -124,9 +124,9 @@ enum VirtualControlsMode: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .auto: "Auto"
-		case .always: "Always show"
-		case .never: "Never show"
+		case .auto: L("Auto")
+		case .always: L("Always show")
+		case .never: L("Never show")
 		}
 	}
 }
@@ -137,10 +137,10 @@ enum UpscalingMode: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .bilinear: "Bilinear"
-		case .sharp: "Sharp"
-		case .metalFX: "MetalFX Spatial"
-		case .metalFX4K: "MetalFX 4K"
+		case .bilinear: L("Bilinear")
+		case .sharp: L("Sharp")
+		case .metalFX: L("MetalFX Spatial")
+		case .metalFX4K: L("MetalFX 4K")
 		}
 	}
 	var usesMetalFX: Bool { self == .metalFX || self == .metalFX4K }
@@ -154,9 +154,9 @@ enum PhoneHaptics: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .off: "Off"
-		case .light: "Light"
-		case .full: "Full"
+		case .off: L("Off")
+		case .light: L("Light")
+		case .full: L("Full")
 		}
 	}
 	var scale: Float {
@@ -175,9 +175,9 @@ enum ControllerVibration: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .light: "Light"
-		case .medium: "Medium"
-		case .full: "Full"
+		case .light: L("Light")
+		case .medium: L("Medium")
+		case .full: L("Full")
 		}
 	}
 	var scale: Float {
@@ -196,10 +196,10 @@ enum GyroAimMode: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .off: "Off"
-		case .always: "Always"
-		case .holdingL2: "While holding L2"
-		case .holdingR1: "While holding R1"
+		case .off: L("Off")
+		case .always: L("Always")
+		case .holdingL2: L("While holding L2")
+		case .holdingR1: L("While holding R1")
 		}
 	}
 }
@@ -212,9 +212,9 @@ enum GyroAimTurning: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .turnAndTilt: "Turn and tilt"
-		case .turn: "Turn"
-		case .tilt: "Tilt"
+		case .turnAndTilt: L("Turn and tilt")
+		case .turn: L("Turn")
+		case .tilt: L("Tilt")
 		}
 	}
 	var usesYaw: Bool { self != .tilt }
@@ -227,9 +227,9 @@ enum ControlsSize: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .small: "Small"
-		case .medium: "Medium"
-		case .large: "Large"
+		case .small: L("Small")
+		case .medium: L("Medium")
+		case .large: L("Large")
 		}
 	}
 	var scale: CGFloat {
@@ -251,9 +251,9 @@ enum StatsMode: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .off: "Off"
-		case .simple: "Simple"
-		case .advanced: "Advanced"
+		case .off: L("Off")
+		case .simple: L("Simple")
+		case .advanced: L("Advanced")
 		}
 	}
 }

@@ -637,7 +637,7 @@ struct StreamView: View {
 	private var heatWarning: some View {
 		HStack(spacing: 8) {
 			Image(systemName: "thermometer.high")
-			Text("Your \(DeviceLayout.deviceNoun) is getting hot. Switching to 30 fps in settings will help it cool down.")
+			Text(L("Your %@ is getting hot. Switching to 30 fps in settings will help it cool down.", DeviceLayout.deviceNoun))
 		}
 		.font(.subheadline.weight(.semibold))
 		.foregroundStyle(.white)
@@ -673,7 +673,7 @@ struct StreamView: View {
 				.progressViewStyle(.circular)
 				.tint(.white)
 			VStack(alignment: .leading, spacing: 2) {
-				Text("Checking the connection… \(check.secondsLeft) s").font(.subheadline.weight(.semibold))
+				Text(L("Checking the connection… %lld s", check.secondsLeft)).font(.subheadline.weight(.semibold))
 				Text("Keep playing, ideally something busy").font(.caption).foregroundStyle(.white.opacity(0.7))
 			}
 			Button("Cancel") { session.dismissConnectionCheck() }
@@ -793,13 +793,13 @@ struct StreamView: View {
 		case .idle, .connecting:
 			VStack(spacing: 12) {
 				ProgressView().controlSize(.large)
-				Text("Connecting to \(console.name)…").foregroundStyle(.secondary)
+				Text(L("Connecting to %@…", console.name)).foregroundStyle(.secondary)
 				Button { dismiss() } label: { gamepadLabel("Cancel", gamepad.cancelSymbol) }.buttonStyle(.bordered)
 			}
 		case .streaming where session.goingToSleep, .consoleAsleep:
 			VStack(spacing: 12) {
 				ProgressView().controlSize(.large)
-				Text("Putting \(console.name) in rest mode…").font(.headline)
+				Text(L("Putting %@ in rest mode…", console.name)).font(.headline)
 			}
 			.padding(24)
 			.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 16))
@@ -834,7 +834,7 @@ struct StreamView: View {
 			VStack(spacing: 12) {
 				ProgressView().controlSize(.large)
 				Text("Connection lost. Reconnecting…").font(.headline)
-				Text("Attempt \(attempt) of \(StreamSession.maxReconnectAttempts)").foregroundStyle(.secondary)
+				Text(L("Attempt %lld of %lld", attempt, StreamSession.maxReconnectAttempts)).foregroundStyle(.secondary)
 				Button { dismiss() } label: { gamepadLabel("Cancel", gamepad.cancelSymbol) }.buttonStyle(.bordered)
 			}
 			.padding(24)
@@ -844,7 +844,7 @@ struct StreamView: View {
 				ProgressView().controlSize(.large)
 				Text("Reconnecting with new settings…").font(.headline)
 				if attempt > 1 {
-					Text("\(console.name) isn't ready yet. Attempt \(attempt)").foregroundStyle(.secondary)
+					Text(L("%@ isn't ready yet. Attempt %lld", console.name, attempt)).foregroundStyle(.secondary)
 				}
 				Button { dismiss() } label: { gamepadLabel("Cancel", gamepad.cancelSymbol) }.buttonStyle(.bordered)
 			}
@@ -888,7 +888,7 @@ struct StreamView: View {
 			VStack(spacing: 8) {
 				Image(systemName: "gamecontroller.fill").font(.largeTitle)
 				Text("No controller connected").font(.title2.bold())
-				Text("Turn on your controller or pair it in Settings › Bluetooth, and \(console.name) connects as soon as it's found. You can also play with virtual controls or connect without controls.")
+				Text(L("Turn on your controller or pair it in Settings › Bluetooth, and %@ connects as soon as it's found. You can also play with virtual controls or connect without controls.", console.name))
 					.multilineTextAlignment(.center)
 					.foregroundStyle(.secondary)
 					.frame(maxWidth: 420)
@@ -915,7 +915,7 @@ struct StreamView: View {
 			VStack(spacing: 8) {
 				Image(systemName: "rotate.right").font(.largeTitle)
 				Text("Turn your phone sideways").font(.title2.bold())
-				Text(session == nil ? "\(console.name) connects once you're in landscape." : "Turn to landscape to keep playing.")
+				Text(session == nil ? L("%@ connects once you're in landscape.", console.name) : L("Turn to landscape to keep playing."))
 					.foregroundStyle(.secondary)
 				Button(session == nil ? "Cancel" : "Disconnect") { dismiss() }.buttonStyle(.bordered).padding(.top, 8)
 			}
@@ -929,7 +929,7 @@ struct StreamView: View {
 				Image(systemName: "rectangle.portrait.and.arrow.forward").font(.largeTitle)
 				if session == nil {
 					Text("Open your phone to play").font(.title2.bold())
-					Text("\(console.name) connects as soon as you unfold.").foregroundStyle(.secondary)
+					Text(L("%@ connects as soon as you unfold.", console.name)).foregroundStyle(.secondary)
 					HStack {
 						Button("Cancel") { dismiss() }.buttonStyle(.bordered)
 						Button("Play here anyway") {
@@ -1007,7 +1007,7 @@ struct StreamView: View {
 				} header: {
 					Text("Connection")
 				} footer: {
-					Text("Watches the next \(ConnectionCheck.duration) seconds of the stream for lost video, then suggests a bitrate (and network smoothing) you can apply with one tap. Play something with plenty of movement while it checks, since the PS5 sends much less on menus and quiet scenes.")
+					Text(L("Watches the next %lld seconds of the stream for lost video, then suggests a bitrate (and network smoothing) you can apply with one tap. Play something with plenty of movement while it checks, since the PS5 sends much less on menus and quiet scenes.", ConnectionCheck.duration))
 				}
 
 				Section {
@@ -1049,7 +1049,7 @@ struct StreamView: View {
 					}
 					.disabled(!canCaptureStream || isSavingScreenshot)
 				} footer: {
-					Text("Screenshot mode keeps virtual controls and shortcuts visible while you frame the shot. Save screenshot saves a PNG to \(DeviceLayout.filesLocation), then returns the controls to normal.")
+					Text(L("Screenshot mode keeps virtual controls and shortcuts visible while you frame the shot. Save screenshot saves a PNG to %@, then returns the controls to normal.", DeviceLayout.filesLocation))
 				}
 				HelpSection()
 			}
@@ -1307,7 +1307,7 @@ private struct KeyboardOverlay: View {
 
 	var body: some View {
 		VStack(spacing: 12) {
-			Text("Type on your \(DeviceLayout.deviceNoun)").font(.headline)
+			Text(L("Type on your %@", DeviceLayout.deviceNoun)).font(.headline)
 			TextField("Text", text: $text)
 				.textFieldStyle(.roundedBorder)
 				.textInputAutocapitalization(.never)

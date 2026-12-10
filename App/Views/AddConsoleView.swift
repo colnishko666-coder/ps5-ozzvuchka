@@ -81,7 +81,7 @@ struct AddConsoleView: View {
 					} label: {
 						HStack {
 							VStack(alignment: .leading, spacing: 2) {
-								Text(console.name.isEmpty ? "PlayStation" : console.name).foregroundStyle(.primary)
+								Text(console.name.isEmpty ? L("PlayStation") : console.name).foregroundStyle(.primary)
 								Text("\(console.host) · \(stateText(console))").font(.caption).foregroundStyle(.secondary)
 							}
 							Spacer()
@@ -98,7 +98,7 @@ struct AddConsoleView: View {
 					.autocorrectionDisabled()
 				Toggle("PS5", isOn: $manualPS5)
 			}
-			Button(manualEntry ? "Search the network instead" : "Enter IP address manually") {
+			Button(manualEntry ? L("Search the network instead") : L("Enter IP address manually")) {
 				manualEntry.toggle()
 			}
 			.font(.callout)
@@ -106,16 +106,16 @@ struct AddConsoleView: View {
 			Text("Console")
 		} footer: {
 			Text(manualEntry
-				? "Find it on the PS5 under Settings › System › System Software › Console Information."
-				: "The PS5 needs to be on, or in rest mode with Remote Play enabled, and on the same Wi-Fi.")
+				? L("Find it on the PS5 under Settings › System › System Software › Console Information.")
+				: L("The PS5 needs to be on, or in rest mode with Remote Play enabled, and on the same Wi-Fi."))
 		}
 	}
 
 	private func stateText(_ console: DiscoveredConsole) -> String {
 		switch console.state {
-		case .ready: "On"
-		case .standby: "Rest mode"
-		case .unknown: "Unknown"
+		case .ready: L("On")
+		case .standby: L("Rest mode")
+		case .unknown: L("Unknown")
 		}
 	}
 

@@ -16,10 +16,10 @@ final class ControllerTester {
 
 		var label: String {
 			switch self {
-			case .off: "Off"
-			case .resistance: "Resistance"
-			case .weapon: "Weapon"
-			case .vibration: "Vibration"
+			case .off: L("Off")
+			case .resistance: L("Resistance")
+			case .weapon: L("Weapon")
+			case .vibration: L("Vibration")
 			}
 		}
 
@@ -610,11 +610,11 @@ struct ControllerTestView: View {
 				AxisRow(label: "Accel Y", value: tester.accel.y, range: 2, format: "%+.2f g")
 				AxisRow(label: "Accel Z", value: tester.accel.z, range: 2, format: "%+.2f g")
 			} header: {
-				Text("Motion: \(tester.motionSource)")
+				Text(L("Motion: %@", tester.motionSource))
 			} footer: {
 				Text("Held still and flat, the gyro should read near zero and Accel Y about +1 g.")
 				if let axes = tester.gravityAxes {
-					Text("This controller reports gravity on different axes from its gyro. Matched up by how it turns: \(axes).")
+					Text(L("This controller reports gravity on different axes from its gyro. Matched up by how it turns: %@.", axes))
 				}
 			}
 
@@ -625,7 +625,7 @@ struct ControllerTestView: View {
 				Button("Haptics: low thud") { tester.haptics(hz: 60) }
 				Button("Haptics: high buzz") { tester.haptics(hz: 300) }
 			} header: {
-				Text("Rumble and haptics: \(tester.rumbleOn)")
+				Text(L("Rumble and haptics: %@", tester.rumbleOn))
 			} footer: {
 				Text("Haptics play the kind of signal a PS5 game sends a DualSense. Controllers without motors, like a Backbone, play everything on the phone.")
 			}

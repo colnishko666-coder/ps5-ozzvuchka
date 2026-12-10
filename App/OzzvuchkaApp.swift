@@ -13,8 +13,12 @@ struct OzzvuchkaApp: App {
 	@State private var settings = SettingsStore()
 	@State private var dubSettings = DubSettingsStore()
 	@State private var bitrateMemory = BitrateMemory()
+	@State private var language = LanguageStore()
 
 	init() {
+		// Every localized lookup goes to the chosen language's bundle, so do this
+		// before anything draws
+		Bundle.installLanguageOverride()
 		ChiakiLib.initialise()
 	}
 
@@ -25,6 +29,9 @@ struct OzzvuchkaApp: App {
 				.environment(settings)
 				.environment(dubSettings)
 				.environment(bitrateMemory)
+				.environment(language)
+				// Switching language rebuilds the tree, so every label is read again
+				.id(language.language)
 				.preferredColorScheme(.dark)
 				.background {
 					// Track the window shape so orientation follows fold/unfold

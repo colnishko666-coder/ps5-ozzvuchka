@@ -205,9 +205,9 @@ private struct ConsoleRow: View {
 			if waking {
 				ProgressView()
 			} else if status?.state == .standby {
-				Button(action: wake) { buttonLabel("Wake") }.buttonStyle(.bordered)
+				Button(action: wake) { buttonLabel(L("Wake")) }.buttonStyle(.bordered)
 			} else {
-				Button(action: play) { buttonLabel("Play") }
+				Button(action: play) { buttonLabel(L("Play")) }
 					.buttonStyle(.borderedProminent)
 					.disabled(status?.state != .ready && status != nil)
 			}
@@ -231,12 +231,12 @@ private struct ConsoleRow: View {
 	@ViewBuilder private var statusLabel: some View {
 		switch status?.state {
 		case .ready:
-			Label(status?.runningApp.isEmpty == false ? status!.runningApp : "Ready", systemImage: "circle.fill")
+			Label(status?.runningApp.isEmpty == false ? status!.runningApp : L("Ready"), systemImage: "circle.fill")
 				.font(.caption).foregroundStyle(.green)
 		case .standby:
 			Label("Rest mode", systemImage: "moon.fill").font(.caption).foregroundStyle(.orange)
 		default:
-			Label(waking ? "Waking…" : "Not found", systemImage: "circle").font(.caption).foregroundStyle(.secondary)
+			Label(waking ? L("Waking…") : L("Not found"), systemImage: "circle").font(.caption).foregroundStyle(.secondary)
 		}
 	}
 }

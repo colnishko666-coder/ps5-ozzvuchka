@@ -16,8 +16,8 @@ enum PSNAuth {
 
 		var errorDescription: String? {
 			switch self {
-			case .noCode: "Sign-in didn't return a code. Try again."
-			case .badResponse(let detail): "PSN rejected the request: \(detail)"
+			case .noCode: L("Sign-in didn't return a code. Try again.")
+			case .badResponse(let detail): L("PSN rejected the request: %@", detail)
 			}
 		}
 	}

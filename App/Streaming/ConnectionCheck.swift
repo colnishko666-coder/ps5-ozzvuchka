@@ -32,8 +32,8 @@ struct ConnectionCheck {
 	func result(for settings: StreamSettings) -> ConnectionCheckResult {
 		guard let first = samples.first, let last = samples.last else {
 			return ConnectionCheckResult(
-				verdict: .inconclusive, title: "Couldn't check the connection",
-				detail: "The stream wasn't running long enough. Try again while playing.")
+				verdict: .inconclusive, title: L("Couldn't check the connection"),
+				detail: L("The stream wasn't running long enough. Try again while playing."))
 		}
 		let requested = settings.bitrateMbps
 		let averageLoss = samples.map(\.packetLoss).reduce(0, +) / Double(samples.count)
@@ -41,9 +41,9 @@ struct ConnectionCheck {
 		let peak = samples.map(\.bitrateMbps).max() ?? 0
 		let ping = samples.map(\.rttMs).max() ?? 0
 		let lossText = String(format: "%.1f%%", averageLoss * 100)
-		let framesText = lost == 1 ? "1 frame" : "\(lost) frames"
+		let framesText = lost == 1 ? L("1 frame") : L("%lld frames", lost)
 		let pingNote = ping > 40
-			? " Ping is high (\(Int(ping)) ms), so a 5 GHz network or the PS5 on Ethernet would help too."
+			? L(" Ping is high (%lld ms), so a 5 GHz network or the PS5 on Ethernet would help too.", Int(ping))
 			: ""
 
 		if averageLoss >= 0.01 || lost >= 3 {
@@ -51,45 +51,57 @@ struct ConnectionCheck {
 			let basis = peak > 1 ? min(Double(requested), peak) : Double(requested)
 			let suggestion = min(requested - 5, max(10, Self.roundDown5(basis * 0.7)))
 			let smoothing = !settings.networkSmoothing
-			var detail = "\(lossText) of packets and \(framesText) were lost in \(Self.duration) seconds at \(requested) Mbps."
+			var detail = L(
+				"%@ of packets and %@ were lost in %lld seconds at %lld Mbps.", lossText, framesText,
+				Self.duration, requested)
 			if suggestion >= 10, suggestion < requested {
-				detail += " Try \(suggestion) Mbps\(smoothing ? " with network smoothing on" : "")."
+				detail += smoothing
+					? L(" Try %lld Mbps with network smoothing on.", suggestion)
+					: L(" Try %lld Mbps.", suggestion)
 			} else if smoothing {
-				detail += " The bitrate is already low, so try network smoothing, or move closer to the router."
+				detail += L(" The bitrate is already low, so try network smoothing, or move closer to the router.")
 			} else {
-				detail += " The bitrate is already low. Moving closer to the router, or the PS5 on Ethernet, should help."
+				detail += L(" The bitrate is already low. Moving closer to the router, or the PS5 on Ethernet, should help.")
 			}
 			return ConnectionCheckResult(
-				verdict: .tooHigh, title: "Your connection is dropping video", detail: detail + pingNote,
+				verdict: .tooHigh, title: L("Your connection is dropping video"), detail: detail + pingNote,
 				bitrateMbps: suggestion >= 10 && suggestion < requested ? suggestion : nil,
 				networkSmoothing: smoothing ? true : nil)
 		}
 
 		if averageLoss >= 0.003 || lost >= 1 {
 			let smoothing = !settings.networkSmoothing
-			let detail = "\(framesText.capitalizedFirst) lost in \(Self.duration) seconds at \(requested) Mbps. That's a small hitch now and then."
-				+ (smoothing ? " Network smoothing should ride these out." : " Keep the current settings.")
+			let detail = L(
+				"Lost %@ in %lld seconds at %lld Mbps. That's a small hitch now and then.",
+				framesText, Self.duration, requested)
+				+ (smoothing
+					? L(" Network smoothing should ride these out.")
+					: L(" Keep the current settings."))
 			return ConnectionCheckResult(
-				verdict: .minorHiccups, title: "Mostly smooth, a few hiccups", detail: detail + pingNote,
+				verdict: .minorHiccups, title: L("Mostly smooth, a few hiccups"), detail: detail + pingNote,
 				networkSmoothing: smoothing ? true : nil)
 		}
 
 		// Clean. Only suggest more if the stream actually used most of what was asked for.
 		if peak < Double(requested) * 0.6 {
 			return ConnectionCheckResult(
-				verdict: .inconclusive, title: "No loss, but not a full test",
-				detail: "Nothing was lost, but the PS5 only sent up to \(Int(peak.rounded())) of the \(requested) Mbps you asked for. That's normal on menus and quiet scenes. Check again during busy gameplay to see whether a higher bitrate would hold up." + pingNote)
+				verdict: .inconclusive, title: L("No loss, but not a full test"),
+				detail: L(
+					"Nothing was lost, but the PS5 only sent up to %lld of the %lld Mbps you asked for. That's normal on menus and quiet scenes. Check again during busy gameplay to see whether a higher bitrate would hold up.",
+					Int(peak.rounded()), requested) + pingNote)
 		}
 		if requested < 100 {
 			let suggestion = min(100, Self.roundDown5(Double(requested) * 1.5))
 			return ConnectionCheckResult(
-				verdict: .roomToGrow, title: "Clean connection",
-				detail: "No loss at \(requested) Mbps. You could try \(suggestion) Mbps for a sharper picture in busy scenes, then check again." + pingNote,
+				verdict: .roomToGrow, title: L("Clean connection"),
+				detail: L(
+					"No loss at %lld Mbps. You could try %lld Mbps for a sharper picture in busy scenes, then check again.",
+					requested, suggestion) + pingNote,
 				bitrateMbps: suggestion)
 		}
 		return ConnectionCheckResult(
-			verdict: .good, title: "Clean connection",
-			detail: "No loss at \(requested) Mbps. Your current settings are a good fit." + pingNote)
+			verdict: .good, title: L("Clean connection"),
+			detail: L("No loss at %lld Mbps. Your current settings are a good fit.", requested) + pingNote)
 	}
 
 	private static func roundDown5(_ value: Double) -> Int { Int(value / 5) * 5 }
@@ -110,10 +122,10 @@ struct ConnectionCheckResult: Equatable {
 	/// What the Apply button says
 	var applyLabel: String {
 		switch (bitrateMbps, networkSmoothing) {
-		case (let rate?, true?): "Use \(rate) Mbps and smoothing"
-		case (let rate?, _): "Use \(rate) Mbps"
-		case (nil, true?): "Turn on smoothing"
-		default: "Apply"
+		case (let rate?, true?): L("Use %lld Mbps and smoothing", rate)
+		case (let rate?, _): L("Use %lld Mbps", rate)
+		case (nil, true?): L("Turn on smoothing")
+		default: L("Apply")
 		}
 	}
 

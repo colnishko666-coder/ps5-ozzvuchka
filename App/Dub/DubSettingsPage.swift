@@ -57,8 +57,7 @@ struct DubSettingsPage: View {
 					}
 				}
 				Button("Прослушать") {
-					DubVoicePreview.speak(
-						"Привет! Это голос, которым я буду озвучивать игру.", settings: settings)
+					DubVoicePreview.speak(L("Привет! Это голос, которым я буду озвучивать игру."), settings: settings)
 				}
 			}
 			VStack(alignment: .leading) {

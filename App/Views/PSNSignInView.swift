@@ -100,7 +100,7 @@ struct PSNSignInView: View {
 	@MainActor
 	private func submitPasted() async {
 		guard let code = PSNAuth.code(fromPasted: pasted) else {
-			error = "That doesn't look like the redirect URL. It should start with \(PSNAuth.redirectPrefix) and contain code=…"
+			error = L("That doesn't look like the redirect URL. It should start with %@ and contain code=…", PSNAuth.redirectPrefix)
 			return
 		}
 		await finish(code: code)

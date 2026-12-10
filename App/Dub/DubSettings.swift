@@ -23,20 +23,20 @@ enum SubtitleRegion: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .bottom: "Нижняя полоса"
-		case .bottomTall: "Нижняя треть"
-		case .lowerThird: "Нижняя треть без края"
-		case .center: "Центр"
-		case .wholeScreen: "Весь экран"
+		case .bottom: L("Нижняя полоса")
+		case .bottomTall: L("Нижняя треть")
+		case .lowerThird: L("Нижняя треть без края")
+		case .center: L("Центр")
+		case .wholeScreen: L("Весь экран")
 		}
 	}
 	var detail: String {
 		switch self {
-		case .bottom: "Обычное место субтитров в играх — работает в большинстве"
-		case .bottomTall: "Если в игре две строки или подпись говорящего"
-		case .lowerThird: "Если игра рисует свою полосу под субтитрами"
-		case .center: "Если субтитры выше центра экрана"
-		case .wholeScreen: "Медленнее, но находит текст где угодно"
+		case .bottom: L("Обычное место субтитров в играх — работает в большинстве")
+		case .bottomTall: L("Если в игре две строки или подпись говорящего")
+		case .lowerThird: L("Если игра рисует свою полосу под субтитрами")
+		case .center: L("Если субтитры выше центра экрана")
+		case .wholeScreen: L("Медленнее, но находит текст где угодно")
 		}
 	}
 
@@ -59,9 +59,9 @@ enum SubtitleLanguage: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .english: "Английский"
-		case .russian: "Русский"
-		case .auto: "Определять сам"
+		case .english: L("Английский")
+		case .russian: L("Русский")
+		case .auto: L("Определять сам")
 		}
 	}
 	/// Vision's recognition language codes, most likely first
@@ -84,8 +84,8 @@ enum DubTiming: String, Codable, CaseIterable, Identifiable {
 	var id: Self { self }
 	var label: String {
 		switch self {
-		case .prompt: "Сразу"
-		case .relaxed: "С паузой"
+		case .prompt: L("Сразу")
+		case .relaxed: L("С паузой")
 		}
 	}
 	/// How many matching reads in a row make a line "confirmed" before it is spoken
@@ -97,8 +97,8 @@ enum DubTiming: String, Codable, CaseIterable, Identifiable {
 	}
 	var detail: String {
 		switch self {
-		case .prompt: "Быстрее, иногда начнёт строку, которую игра ещё дописывает"
-		case .relaxed: "Ждёт, пока строка дорисуется целиком"
+		case .prompt: L("Быстрее, иногда начнёт строку, которую игра ещё дописывает")
+		case .relaxed: L("Ждёт, пока строка дорисуется целиком")
 		}
 	}
 }

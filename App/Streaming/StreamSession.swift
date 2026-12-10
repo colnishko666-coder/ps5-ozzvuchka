@@ -624,18 +624,21 @@ final class StreamSession {
 
 	/// Debug: saves the last few seconds of frames (see FrameCapture)
 	func saveFrameCapture() {
-		guard let renderer, captureStatus != "Saving…" else { return }
-		captureStatus = "Saving…"
+		let saving = L("Saving…")
+		guard let renderer, captureStatus != saving else { return }
+		captureStatus = saving
 		renderer.saveCapture { [weak self] result in
 			guard let self else { return }
 			switch result {
 			case .success(let (dir, count)):
-				captureStatus = "Saved \(count) frames: Files › Озвучка › Frame captures › \(dir.lastPathComponent)"
+				captureStatus = L(
+					"Saved %lld frames: %@ › Frame captures › %@",
+					count, DeviceLayout.filesLocation, dir.lastPathComponent)
 			case .failure(let error):
-				captureStatus = "Capture failed: \(error.localizedDescription)"
+				captureStatus = L("Capture failed: %@", error.localizedDescription)
 			}
 			DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self] in
-				if self?.captureStatus != "Saving…" { self?.captureStatus = nil }
+				if self?.captureStatus != saving { self?.captureStatus = nil }
 			}
 		}
 	}
